@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todo App - Full Stack Flask</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📝 My Todo App</h1>
+            <p>A simple full-stack Flask application</p>
+        </header>
+
+        <main>
+            <!-- Add Todo Form -->
+            <section class="add-todo-section">
+                <div class="input-group">
+                    <input type="text" id="todoInput" placeholder="What needs to be done?" maxlength="100">
+                    <button id="addBtn" onclick="addTodo()">Add Todo</button>
+                </div>
+            </section>
+
+            <!-- Todo Stats -->
+            <section class="stats">
+                <div class="stat-item">
+                    <span class="stat-number" id="totalTodos">0</span>
+                    <span class="stat-label">Total</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number" id="completedTodos">0</span>
+                    <span class="stat-label">Completed</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number" id="pendingTodos">0</span>
+                    <span class="stat-label">Pending</span>
+                </div>
+            </section>
+
+            <!-- Todo List -->
+            <section class="todo-list-section">
+                <div class="list-header">
+                    <h2>Your Tasks</h2>
+                    <button id="clearCompleted" onclick="clearCompleted()" class="btn-secondary">
+                        Clear Completed
+                    </button>
+                </div>
+                <ul id="todoList" class="todo-list">
+                    <!-- Todos will be loaded here dynamically -->
+                </ul>
+                <div id="emptyState" class="empty-state" style="display: none;">
+                    <div class="empty-icon">📋</div>
+                    <h3>No todos yet!</h3>
+                    <p>Add your first todo above to get started.</p>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p>Built with ❤️ using Flask, SQLite, and vanilla JavaScript</p>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
