@@ -8,7 +8,7 @@ app = Flask(__name__)
 # Database setup
 DATABASE = 'todos.db'
 
-def init_db():
+def init_db(): 
     """Initialize the database with the todos table."""
     with sqlite3.connect(DATABASE) as conn:
         conn.execute('''

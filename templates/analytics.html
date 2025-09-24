@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics - Enhanced Todo App</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/analytics.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/shared.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar (same as dashboard) -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2><i class="fas fa-tasks"></i> TodoPro</h2>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="/" class="nav-item">
+                    <i class="fas fa-home"></i> Dashboard
+                </a>
+                <a href="/profile" class="nav-item">
+                    <i class="fas fa-user"></i> Profile
+                </a>
+                <a href="/analytics" class="nav-item active">
+                    <i class="fas fa-chart-bar"></i> Analytics
+                </a>
+                <a href="#" class="nav-item" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar">
+                        <i class="fas fa-user-circle"></i>
+                    </div>
+                    <div class="user-details">
+                        <span id="currentUser">Loading...</span>
+                        <small>Pro User</small>
+                    </div>
+                </div>
+            </div>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="main-header">
+                <div class="header-left">
+                    <h1><i class="fas fa-chart-line"></i> Analytics Dashboard</h1>
+                    <p>Insights into your productivity</p>
+                </div>
+                
+                <div class="header-right">
+                    <select id="timeRange" onchange="updateAnalytics()">
+                        <option value="7">Last 7 days</option>
+                        <option value="30" selected>Last 30 days</option>
+                        <option value="90">Last 90 days</option>
+                        <option value="365">Last year</option>
+                    </select>
+                </div>
+            </header>
+            
+            <!-- Analytics Grid -->
+            <div class="analytics-grid">
+                <!-- Completion Rate Card -->
+                <div class="analytics-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-percentage"></i> Completion Rate</h3>
+                    </div>
+                    <div class="card-content">
+                        <div class="completion-rate">
+                            <div class="rate-circle">
+                                <canvas id="completionChart" width="120" height="120"></canvas>
+                                <div class="rate-text">
+                                    <span id="completionRate">0%</span>
+                                </div>
+                            </div>
+                            <div class="rate-details">
+                                <div class="rate-item">
+                                    <span class="rate-label">Completed</span>
+                                    <span class="rate-value" id="completedCount">0</span>
+                                </div>
+                                <div class="rate-item">
+                                    <span class="rate-label">Total</span>
+                                    <span class="rate-value" id="totalCount">0</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Priority Distribution -->
+                <div class="analytics-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-chart-pie"></i> Priority Distribution</h3>
+                    </div>
+                    <div class="card-content">
+                        <canvas id="priorityChart" width="300" height="200"></canvas>
+                    </div>
+                </div>
+                
+                <!-- Category Breakdown -->
+                <div class="analytics-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-tags"></i> Category Breakdown</h3>
+                    </div>
+                    <div class="card-content">
+                        <canvas id="categoryChart" width="300" height="200"></canvas>
+                    </div>
+                </div>
+                
+                <!-- Productivity Trend -->
+                <div class="analytics-card full-width">
+                    <div class="card-header">
+                        <h3><i class="fas fa-chart-line"></i> Productivity Trend</h3>
+                    </div>
+                    <div class="card-content">
+                        <canvas id="trendChart" width="800" height="300"></canvas>
+                    </div>
+                </div>
+                
+                <!-- Quick Stats -->
+                <div class="analytics-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-bolt"></i> Quick Stats</h3>
+                    </div>
+                    <div class="card-content">
+                        <div class="quick-stats">
+                            <div class="stat-item">
+                                <div class="stat-icon">
+                                    <i class="fas fa-fire"></i>
+                                </div>
+                                <div class="stat-info">
+                                    <span class="stat-label">Streak</span>
+                                    <span class="stat-value" id="currentStreak">0 days</span>
+                                </div>
+                            </div>
+                            
+                            <div class="stat-item">
+                                <div class="stat-icon">
+                                    <i class="fas fa-trophy"></i>
+                                </div>
+                                <div class="stat-info">
+                                    <span class="stat-label">Best Day</span>
+                                    <span class="stat-value" id="bestDay">-</span>
+                                </div>
+                            </div>
+                            
+                            <div class="stat-item">
+                                <div class="stat-icon">
+                                    <i class="fas fa-clock"></i>
+                                </div>
+                                <div class="stat-info">
+                                    <span class="stat-label">Avg per Day</span>
+                                    <span class="stat-value" id="avgPerDay">0</span>
+                                </div>
+                            </div>
+                            
+                            <div class="stat-item">
+                                <div class="stat-icon">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                </div>
+                                <div class="stat-info">
+                                    <span class="stat-label">Overdue</span>
+                                    <span class="stat-value" id="overdueCount">0</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Recent Activity -->
+                <div class="analytics-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-history"></i> Recent Activity</h3>
+                    </div>
+                    <div class="card-content">
+                        <div id="recentActivity" class="activity-list">
+                            <!-- Activity items will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <script src="{{ url_for('static', filename='js/shared.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/analytics.js') }}"></script>
+</body>
+</html>
